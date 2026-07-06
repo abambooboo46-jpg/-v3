@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DORMITORY THRIFT MARKET | 宿舍二手市集</title>
+  
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 載入 React 核心 -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- 載入 Babel 翻譯機 (讓瀏覽器看懂 JSX) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- 載入 Lucide Icons 圖示庫 -->
+  <script src="https://unpkg.com/lucide-react@0.260.0/dist/umd/lucide-react.min.js"></script>
+</head>
+<body>
+  <!-- React 應用程式的掛載點 -->
+  <div id="root"></div>
+
+  <script type="text/babel">
+    // 從 CDN 全域變數中提取需要的 React 函數與圖示
+    const { useState, useEffect, useCallback } = React;
+    const { 
+      Globe, Settings, RefreshCw, Home, Info, Search, Heart, Phone, 
+      ChevronLeft, Package, Clock, MapPin, Calendar, CheckCircle2, XCircle,
+      Shirt, Scissors, ShoppingBag, Speaker, Gamepad2, PenTool, Coffee, Snowflake, Sparkles, LayoutGrid, Smartphone, BookOpen, Gem, X
+    } = window.lucideReact;
+
+    // --- Bilingual Dictionary ---
+    const dict = {
+      zh: {
+        mainTitle: 'DORMITORY THRIFT MARKET',
+        subTitle: '宿舍二手市集',
+        slogan: '✨ Discover Hidden Gems & Treasure Finds ✨',
+        motto: 'Give • Reuse • Share • Care',
+        mottoSub: '讓閒置物品延續價值，讓愛心持續循環',
+        updatingTag: '商品持續更新中！',
+        welcomeTitle: '歡迎來到宿舍二手市集！',
+        welcomeDesc: '尋找超值寶藏、捐出閒置物品，讓每件寶貝找到新的主人❤️',
+        tabHome: '🏡 首頁',
+        tabAbout: '🙌🏽 活動說明',
+        tabBrowse: '🔍 開始挖寶',
+        tabDonate: '💝 我要捐or賣',
+        tabContact: '☎️ 聯絡我們',
+        eventInfo: '活動資訊',
+        date: '活動日期',
+        dateVal: '2026/07/31（五）',
+        time: '活動時間',
+        timeVal: '08:30 ~ 13:30\n17:00 ~ 20:30',
+        location: '活動地點',
+        locationVal: '總部 活動中心',
+        aboutTitle: '活動說明',
+        aboutP1: '歡迎參加宿舍二手市集！',
+        aboutP2: '家中是否有閒置卻仍可使用的物品呢？',
+        aboutP3: '歡迎將愛心物資帶到市集：',
+        aboutL1: '✔ 捐贈愛心物資',
+        aboutL2: '✔ 出售二手好物',
+        aboutL3: '✔ 尋找超值寶藏',
+        aboutP4: '物資售出後可選擇：',
+        aboutL4: '✔ 全額捐贈',
+        aboutL5: '✔ 領取90%，捐出10%作為公益用途',
+        days: '天',
+        hours: '時',
+        minutes: '分',
+        seconds: '秒',
+        browseCategories: '商品分類',
+        backBtn: '返回分類',
+        price: '售價',
+        condition: '狀況',
+        id: '編號',
+        target: '對象',
+        brand: '品牌',
+        size: '尺寸/顏色',
+        donateTitle: '商品須知',
+        acceptTitle: '✅ 可接受：',
+        rejectTitle: '❌ 不接受：',
+        acceptList: ['衣物', '包包', '鞋子', '小家電', '玩偶/公仔', '廚房用品', '書籍', '日用品'],
+        rejectList: ['損壞商品', '各類食品', '危險物品'],
+        donateNote: '若想要捐贈或販售請洽 GB Center',
+        contactTitle: '聯絡我們',
+        contactDesc1: '若有捐贈或活動相關問題，',
+        contactDesc2: '請洽宿舍管理單位。',
+        contactTel: 'TEL: 03-4343606 #508 Ariel、#581 Judy',
+        footerRights: '© 2026 GB | Dormitory Thrift Market',
+        footerMadeWith: 'Made with ❤️ for the Dormitory Community',
+        adminLogin: '後台登入',
+        password: '密碼',
+        loginBtn: '登入',
+        adminPanel: '管理員設定',
+        sheetUrlLabel: 'Google Sheet CSV 網址',
+        sheetUrlPlaceholder: '請貼上發布為 CSV 的 Google 試算表網址',
+        saveBtn: '儲存並更新',
+        closeBtn: '關閉',
+        updateSuccess: '資料更新成功！',
+        updateFail: '資料更新失敗，請檢查網路或網址。',
+        loginFail: '密碼錯誤！',
+        loading: '努力抓取最新寶物中...',
+        noItems: '此分類目前沒有商品。',
+        loadDataBtn: '點擊載入最新商品',
+        loadDataHint: '＊為確保網頁順暢運作，請手動點擊載入資料',
+        twd: 'TWD',
+        returnToList: '返回清單',
+        conditionDesc: '狀況說明',
+        prodId: '商品編號',
+        catAll: '🌟 全部商品',
+        catTops: '👕 上衣',
+        catPants: '👖 褲類',
+        catOuterwear: '🧥 外套',
+        catSkirts: '👗 裙裝／洋裝',
+        catShoes: '👟 鞋類',
+        catBags: '👜 包包',
+        catAccessories: '💍 飾品／配件',
+        catElectronics: '📱 電器商品',
+        catHome: '🏠 家居用品',
+        catBooks: '📚 書籍／文具',
+        catHobbies: '🎮 興趣收藏',
+        catWinter: '❄️ 冬季商品',
+        catOthers: '📦 其他',
+      },
+      en: {
+        mainTitle: 'DORMITORY THRIFT MARKET',
+        subTitle: '宿舍二手市集',
+        slogan: '✨ Discover Hidden Gems & Treasure Finds ✨',
+        motto: 'Give • Reuse • Share • Care',
+        mottoSub: 'Extending the value of unused items, keeping the cycle of love going.',
+        updatingTag: 'Items are constantly updating!',
+        welcomeTitle: 'Welcome to the Dormitory Thrift Market!',
+        welcomeDesc: 'Find amazing bargains, donate unused items, and help treasures find a new home.',
+        tabHome: '🏡 Home',
+        tabAbout: '🙌🏽 About the Market',
+        tabBrowse: '🔍 Browse Products',
+        tabDonate: '💝 Donate or Sell',
+        tabContact: '☎️ Contact us',
+        eventInfo: 'Event Information',
+        date: 'Date',
+        dateVal: '2026/07/31 (Fri)',
+        time: 'Time',
+        timeVal: '08:30 ~ 13:30\n17:00 ~ 20:30',
+        location: 'Location',
+        locationVal: 'H Dorm Activity Center',
+        aboutTitle: 'About the Market',
+        aboutP1: 'Welcome to the Dormitory Thrift Market!',
+        aboutP2: 'Do you have unused but functional items at home?',
+        aboutP3: 'Bring your goods to the market to:',
+        aboutL1: '✔ Donate items for charity',
+        aboutL2: '✔ Sell your second-hand goods',
+        aboutL3: '✔ Find amazing bargains',
+        aboutP4: 'Options after your items are sold:',
+        aboutL4: '✔ Donate 100% of proceeds',
+        aboutL5: '✔ Keep 90%, donate 10% to charity',
+        days: 'Days',
+        hours: 'Hrs',
+        minutes: 'Min',
+        seconds: 'Sec',
+        browseCategories: 'Categories',
+        backBtn: 'Back',
+        price: 'Price',
+        condition: 'Condition',
+        id: 'ID',
+        target: 'Target',
+        brand: 'Brand',
+        size: 'Size/Color',
+        donateTitle: 'Product Guidelines',
+        acceptTitle: '✅ Acceptable:',
+        rejectTitle: '❌ Not Acceptable:',
+        acceptList: ['Clothing', 'Bags', 'Shoes', 'Small Appliances', 'Toys/Figures', 'Kitchenware', 'Books', 'Daily Necessities'],
+        rejectList: ['Damaged Items', 'Food & Beverages', 'Hazardous Materials'],
+        donateNote: 'To donate or sell items, please contact the GB Center.',
+        contactTitle: 'Contact Us',
+        contactDesc1: 'If you have any questions regarding donations or events,',
+        contactDesc2: 'please contact the dormitory administration office.',
+        contactTel: 'Tel: 03-434-3606 ext. 508 (Ariel) / ext. 581 (Judy)\nOr visit the GB Center directly for assistance.',
+        footerRights: '© 2026 GB | Dormitory Thrift Market',
+        footerMadeWith: 'Made with ❤️ for the Dormitory Community',
+        adminLogin: 'Admin Login',
+        password: 'Password',
+        loginBtn: 'Login',
+        adminPanel: 'Admin Settings',
+        sheetUrlLabel: 'Google Sheet CSV URL',
+        sheetUrlPlaceholder: 'Paste the published CSV link here',
+        saveBtn: 'Save & Fetch',
+        closeBtn: 'Close',
+        updateSuccess: 'Data updated successfully!',
+        updateFail: 'Update failed. Check network or URL.',
+        loginFail: 'Incorrect Password!',
+        loading: 'Fetching latest treasures...',
+        noItems: 'No items in this category yet.',
+        loadDataBtn: 'Click to Load Latest Items',
+        loadDataHint: '* Click to load data manually for a smooth experience.',
+        twd: 'TWD',
+        returnToList: 'Got it, Return to list',
+        conditionDesc: 'Condition Details',
+        prodId: 'Product ID',
+        catAll: '🌟 All Items',
+        catTops: '👕 Tops',
+        catPants: '👖 Pants & Shorts',
+        catOuterwear: '🧥 Jackets & Outerwear',
+        catSkirts: '👗 Dresses & Skirts',
+        catShoes: '👟 Shoes',
+        catBags: '👜 Bags',
+        catAccessories: '💍 Accessories',
+        catElectronics: '📱 Electronics',
+        catHome: '🏠 Home & Living',
+        catBooks: '📚 Books & Stationery',
+        catHobbies: '🎮 Hobbies & Collectibles',
+        catWinter: '❄️ Winter Items',
+        catOthers: '📦 Others',
+      }
+    };
+
+    const categoriesList = [
+      { id: 'All', icon: LayoutGrid, labelKey: 'catAll' },
+      { id: 'Tops', icon: Shirt, labelKey: 'catTops' },
+      { id: 'Pants & Shorts', icon: Scissors, labelKey: 'catPants' },
+      { id: 'Jackets & Outerwear', icon: Package, labelKey: 'catOuterwear' },
+      { id: 'Dresses & Skirts', icon: Heart, labelKey: 'catSkirts' },
+      { id: 'Shoes', icon: Sparkles, labelKey: 'catShoes' },
+      { id: 'Bags', icon: ShoppingBag, labelKey: 'catBags' },
+      { id: 'Accessories', icon: Gem, labelKey: 'catAccessories' },
+      { id: 'Electronics', icon: Smartphone, labelKey: 'catElectronics' },
+      { id: 'Home & Living', icon: Coffee, labelKey: 'catHome' },
+      { id: 'Books & Stationery', icon: BookOpen, labelKey: 'catBooks' },
+      { id: 'Hobbies & Collectibles', icon: Gamepad2, labelKey: 'catHobbies' },
+      { id: 'Winter Items', icon: Snowflake, labelKey: 'catWinter' },
+      { id: 'Others', icon: Package, labelKey: 'catOthers' }
+    ];
+
+    // 您的專屬 Google Sheet CSV 網址
+    const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTNN2cPfxNY2WVqI0OCHvSLtDfQA8w6GhWQGTyhiEf5GfGksDEQWEAmZrtaChlb2gSxtfmN1ytbc734/pub?output=csv";
+
+    // 針對手機版升級：圖片代理伺服器
+    const formatImageUrl = (url) => {
+      if (!url) return '';
+      const cleanUrl = url.trim();
+      const driveRegex = /drive\.google\.com\/(?:file\/d\/|open\?id=)([^/&?]+)/;
+      const match = cleanUrl.match(driveRegex);
+      if (match && match[1]) {
+        return `https://wsrv.nl/?url=drive.google.com/uc?id=${match[1]}`;
+      }
+      return cleanUrl;
+    };
+
+    const parseCSV = (str) => {
+      const arr = [];
+      let quote = false;
+      let col = 0, row = 0;
+      for (let c = 0; c < str.length; c++) {
+        let cc = str[c], nc = str[c+1];
+        arr[row] = arr[row] || [];
+        arr[row][col] = arr[row][col] || '';
+        if (cc === '"' && quote && nc === '"') { arr[row][col] += cc; ++c; continue; }
+        if (cc === '"') { quote = !quote; continue; }
+        if (cc === ',' && !quote) { ++col; continue; }
+        if (cc === '\r' && nc === '\n' && !quote) { ++row; col = 0; ++c; continue; }
+        if (cc === '\n' && !quote) { ++row; col = 0; continue; }
+        if (cc === '\r' && !quote) { ++row; col = 0; continue; }
+        arr[row][col] += cc;
+      }
+      return arr;
+    };
+
+    // 🔴 在單一 HTML 檔中，不能使用 export default，直接使用 function App() 即可
+    function App() {
+      const [lang, setLang] = useState('zh');
+      const [activeTab, setActiveTab] = useState('home');
+      const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+      const [selectedCategory, setSelectedCategory] = useState(null);
+      const [selectedItem, setSelectedItem] = useState(null);
+      
+      const [items, setItems] = useState([]);
+      const [isFetching, setIsFetching] = useState(false);
+      
+      const [isModalOpen, setIsModalOpen] = useState(false);
+      const [isAdminAuth, setIsAdminAuth] = useState(false);
+      const [passwordInput, setPasswordInput] = useState('');
+      const [sheetUrl, setSheetUrl] = useState(DEFAULT_SHEET_URL);
+
+      const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
+      const showToast = (message, type = 'info') => {
+        setToast({ show: true, message, type });
+        setTimeout(() => setToast({ show: false, message: '', type: 'info' }), 3000);
+      };
+
+      const t = (key) => dict[lang][key];
+
+      useEffect(() => {
+        document.title = lang === 'zh' ? 'DORMITORY THRIFT MARKET | 宿舍二手市集' : 'DORMITORY THRIFT MARKET';
+      }, [lang]);
+
+      useEffect(() => {
+        const targetDate = new Date('2026-07-31T08:30:00').getTime();
+        
+        const interval = setInterval(() => {
+          const now = new Date().getTime();
+          const difference = targetDate - now;
+
+          if (difference > 0) {
+            setTimeLeft({
+              days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+              hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+              minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
+              seconds: Math.floor((difference % (1000 * 60)) / 1000)
+            });
+          } else {
+            setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+            clearInterval(interval);
+          }
+        }, 1000);
+        return () => clearInterval(interval);
+      }, []);
+
+      const fetchData = useCallback(async (url = sheetUrl) => {
+        if (!url) return;
+        setIsFetching(true);
+        try {
+          const timestamp = new Date().getTime();
+          const fetchUrl = url.includes('?') ? `${url}&t=${timestamp}` : `${url}?t=${timestamp}`;
+          
+          const response = await fetch(fetchUrl);
+          if (!response.ok) throw new Error('Network error');
+          const csvText = await response.text();
+          const parsed = parseCSV(csvText);
+          
+          const newItems = [];
+          for (let i = 1; i < parsed.length; i++) {
+            const row = parsed[i];
+            if (!row || row.length < 9 || !row[0]) continue;
+            newItems.push({
+              id: row[0],
+              brand: row[3] || '-',
+              size: row[4] || '-',
+              name: row[5] || 'Unknown',
+              category: row[6] || 'Others',
+              price: row[7] || '0',
+              condition: row[8] || '-',
+              photo: formatImageUrl(row[9] || '') 
+            });
+          }
+          setItems(newItems);
+          showToast(t('updateSuccess'), 'success');
+        } catch (error) {
+          console.error("Fetch Error:", error);
+          showToast(t('updateFail'), 'error');
+        } finally {
+          setIsFetching(false);
+        }
+      }, [sheetUrl, lang]);
+
+      const handleLogin = () => {
+        if (passwordInput === 'ADMIN') {
+          setIsAdminAuth(true);
+          setPasswordInput('');
+        } else {
+          showToast(t('loginFail'), 'error');
+        }
+      };
+
+      const handleSaveUrl = () => {
+        fetchData();
+        setIsModalOpen(false);
+      };
+
+      const toggleLang = () => setLang(lang === 'zh' ? 'en' : 'zh');
+
+      const GameButton = ({ onClick, children, active, className="" }) => (
+        <button
+          onClick={onClick}
+          className={`
+            relative px-4 py-2 font-bold rounded-xl border-4 transition-all duration-100
+            active:translate-y-[4px] active:shadow-none
+            ${active 
+              ? 'bg-yellow-400 border-yellow-600 text-yellow-900 translate-y-[4px] shadow-none' 
+              : 'bg-white border-indigo-300 text-indigo-700 shadow-[0_4px_0_rgb(165,180,252)] hover:bg-indigo-50'
+            }
+            ${className}
+          `}
+        >
+          {children}
+        </button>
+      );
+
+      const Card = ({ children, className="" }) => (
+        <div className={`bg-white border-4 border-indigo-200 rounded-2xl shadow-[4px_4px_0_rgb(199,210,254)] p-6 ${className}`}>
+          {children}
+        </div>
+      );
+
+      return (
+        <div className="min-h-screen bg-slate-50 font-sans text-slate-800 overflow-x-hidden selection:bg-yellow-200 selection:text-slate-900 relative">
+          
+          {/* --- TOAST NOTIFICATION --- */}
+          {toast.show && (
+            <div className={`fixed bottom-6 right-6 p-4 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border-2 font-bold text-white z-[60] flex items-center gap-2 animate-in slide-in-from-bottom-8 duration-300
+              ${toast.type === 'error' ? 'bg-red-500 border-red-700' : 'bg-green-500 border-green-700'}`}>
+              {toast.type === 'error' ? <XCircle size={20} /> : <CheckCircle2 size={20} />}
+              {toast.message}
+            </div>
+          )}
+
+          {/* --- HEADER --- */}
+          <header className="relative z-40 bg-white border-b-4 border-indigo-100 shadow-sm mt-12">
+            <div className="max-w-5xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+              <div className="font-black text-xl md:text-2xl text-indigo-600 tracking-tight flex items-center gap-2 cursor-pointer" onClick={() => setActiveTab('home')}>
+                <span className="text-2xl md:text-3xl">🛍️</span>
+                <div className="leading-none">
+                  <span className="block">{t('mainTitle')}</span>
+                  <span className="text-sm text-indigo-400">{t('subTitle')}</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 relative z-50 pointer-events-auto">
+                <button onClick={() => fetchData()} title="Refresh" 
+                  className="p-2 bg-blue-100 text-blue-600 rounded-full border-2 border-blue-200 hover:bg-blue-200 active:scale-95 transition-all cursor-pointer">
+                  <RefreshCw size={20} className={isFetching ? 'animate-spin' : ''} />
+                </button>
+                <button onClick={() => setIsModalOpen(true)} title="Admin"
+                  className="p-2 bg-slate-100 text-slate-600 rounded-full border-2 border-slate-200 hover:bg-slate-200 active:scale-95 transition-all cursor-pointer">
+                  <Settings size={20} />
+                </button>
+                <button onClick={toggleLang} 
+                  className="flex items-center gap-1 px-3 py-2 bg-indigo-500 text-white rounded-xl border-b-4 border-indigo-700 hover:bg-indigo-400 active:border-b-0 active:translate-y-1 transition-all font-bold cursor-pointer">
+                  <Globe size={18} />
+                  {lang === 'zh' ? 'En' : '🇹🇼'}
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* --- NAVIGATION --- */}
+          <nav className="max-w-5xl mx-auto px-4 py-6 overflow-x-auto relative z-30">
+            <div className="flex gap-3 pb-2 min-w-max">
+              <GameButton active={activeTab === 'home'} onClick={() => setActiveTab('home')}>{t('tabHome')}</GameButton>
+              <GameButton active={activeTab === 'browse'} onClick={() => { setActiveTab('browse'); setSelectedCategory(null); }}>{t('tabBrowse')}</GameButton>
+              <GameButton active={activeTab === 'donate'} onClick={() => setActiveTab('donate')}>{t('tabDonate')}</GameButton>
+            </div>
+          </nav>
+
+          {/* --- MAIN CONTENT --- */}
+          <main className="max-w-5xl mx-auto px-4 pb-20 min-h-[70vh]">
+            
+            {/* HOME SECTION */}
+            {activeTab === 'home' && (
+              <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-6 md:p-12 rounded-3xl border-4 border-blue-900 shadow-[8px_8px_0_rgb(30,58,138)] text-white text-center relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none" 
+                       style={{ backgroundImage: 'radial-gradient(circle, #fff 2px, transparent 2px)', backgroundSize: '20px 20px' }}></div>
+                  <div className="relative z-10 space-y-6 md:space-y-8 flex flex-col items-center">
+                    
+                    {/* Slogan 轉正 */}
+                    <div className="inline-block bg-yellow-400 text-yellow-900 px-6 py-3 md:px-8 md:py-4 rounded-full font-black text-xl md:text-3xl tracking-wider shadow-[0_6px_0_rgb(202,138,4)] border-4 border-yellow-600 cursor-default z-10 relative">
+                      {t('slogan')}
+                    </div>
+                    
+                    {/* 跳動的更新標籤 */}
+                    <div className="animate-bounce inline-flex items-center gap-2 bg-pink-500 text-white font-black px-5 py-2 rounded-full shadow-lg border-2 border-white -mt-2 z-0">
+                      🚀 {t('updatingTag')}
+                    </div>
+                    
+                    {/* 主標題 */}
+                    <h1 className="text-4xl md:text-6xl font-black drop-shadow-xl leading-tight">
+                      {t('motto')}
+                    </h1>
+
+                    {/* 精緻膠囊狀 Countdown */}
+                    <div className="bg-amber-50 rounded-full border-4 border-red-400 shadow-[4px_4px_0_rgb(248,113,113)] px-6 py-3 inline-flex flex-wrap justify-center items-center gap-4 md:gap-6 mt-2">
+                      <span className="text-red-600 font-black text-xl hidden md:block">⏳ Countdown</span>
+                      <div className="flex gap-4">
+                        {Object.entries(timeLeft).map(([unit, value]) => (
+                          <div key={unit} className="flex items-baseline gap-1">
+                            <span className="text-2xl md:text-3xl font-black text-red-500">{String(value).padStart(2, '0')}</span>
+                            <span className="text-xs md:text-sm font-bold text-red-700 uppercase">{t(unit)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 透明資訊框 (活動資訊 + 說明) */}
+                    <div className="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2.5rem] p-6 md:p-10 mt-8 w-full max-w-4xl mx-auto text-left shadow-2xl relative overflow-hidden">
+                      <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                        <Sparkles size={120} />
+                      </div>
+                      
+                      <h2 className="text-2xl md:text-3xl font-black mb-6 text-yellow-300 drop-shadow-md flex items-center justify-center gap-3 relative z-10">
+                        <Info size={36} className="text-yellow-300 shrink-0"/> {t('welcomeTitle')}
+                      </h2>
+
+                      {/* 融入活動資訊 (加上了實色底框以凸顯文字) */}
+                      <div className="grid md:grid-cols-3 gap-4 mb-8 relative z-10">
+                        <div className="flex flex-col items-center justify-center p-5 bg-white/95 backdrop-blur-md rounded-2xl border-4 border-white shadow-lg">
+                          <Calendar size={36} className="text-blue-600 mb-2"/>
+                          <div className="text-slate-800 font-black text-xl text-center whitespace-pre-line leading-tight">{t('dateVal')}</div>
+                        </div>
+                        {/* 時間完美對齊 */}
+                        <div className="flex flex-col items-center justify-center p-5 bg-white/95 backdrop-blur-md rounded-2xl border-4 border-white shadow-lg">
+                          <Clock size={36} className="text-blue-600 mb-2"/>
+                          <div className="text-slate-800 font-black text-xl text-left inline-block whitespace-pre-line leading-tight">{t('timeVal')}</div>
+                        </div>
+                        <div className="flex flex-col items-center justify-center p-5 bg-white/95 backdrop-blur-md rounded-2xl border-4 border-white shadow-lg">
+                          <MapPin size={36} className="text-blue-600 mb-2"/>
+                          <div className="text-slate-800 font-black text-xl text-center whitespace-pre-line leading-tight">{t('locationVal')}</div>
+                        </div>
+                      </div>
+                      
+                      <p className="text-xl font-bold mb-10 text-white leading-relaxed relative z-10 text-center">
+                        {t('welcomeDesc')}
+                      </p>
+                      
+                      {/* 將提問與下方清單群組在一個透光框內 */}
+                      <div className="bg-white/10 border-2 border-white/20 rounded-[2rem] p-6 md:p-8 relative z-10 shadow-inner">
+                        <p className="text-2xl font-black mb-6 text-yellow-300 text-center drop-shadow-md">
+                          {t('aboutP2')}
+                        </p>
+                        <div className="grid md:grid-cols-2 gap-4 md:gap-6">
+                          <div className="bg-white/20 rounded-2xl p-6 border border-white/20 hover:bg-white/30 transition-colors">
+                            <p className="font-black text-yellow-300 mb-4 text-xl">{t('aboutP3')}</p>
+                            <ul className="space-y-4 text-xl font-bold text-white">
+                              <li className="flex items-center gap-3"><CheckCircle2 size={24} className="text-green-400 shrink-0"/>{t('aboutL1').replace('✔ ', '')}</li>
+                              <li className="flex items-center gap-3"><CheckCircle2 size={24} className="text-green-400 shrink-0"/>{t('aboutL2').replace('✔ ', '')}</li>
+                              <li className="flex items-center gap-3"><Search size={24} className="text-yellow-300 shrink-0"/>{t('aboutL3').replace('✔ ', '')}</li>
+                            </ul>
+                          </div>
+                          <div className="bg-white/20 rounded-2xl p-6 border border-white/20 hover:bg-white/30 transition-colors">
+                            <p className="font-black text-yellow-300 mb-4 text-xl">{t('aboutP4')}</p>
+                            <ul className="space-y-4 text-xl font-bold text-white">
+                              {/* 深紅色鏤空愛心 */}
+                              <li className="flex items-center gap-3"><Heart size={24} strokeWidth={2.5} className="text-red-600 shrink-0"/>{t('aboutL4').replace('✔ ', '')}</li>
+                              <li className="flex items-center gap-3"><Heart size={24} strokeWidth={2.5} className="text-red-600 shrink-0"/>{t('aboutL5').replace('✔ ', '')}</li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* BROWSE PRODUCTS SECTION */}
+            {activeTab === 'browse' && (
+              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                {!selectedCategory ? (
+                  // Category Grid
+                  <div>
+                    <h2 className="text-3xl font-black text-indigo-800 mb-8 text-center">{t('browseCategories')}</h2>
+                    
+                    {/* 手動載入資料的大按鈕 */}
+                    {items.length === 0 && !isFetching && (
+                      <div className="text-center mb-10 p-6 bg-slate-100 border-4 border-slate-200 rounded-3xl max-w-md mx-auto">
+                        <button 
+                          onClick={() => fetchData()} 
+                          className="w-full px-6 py-4 bg-yellow-400 text-yellow-900 font-black rounded-2xl border-4 border-yellow-600 shadow-[0_4px_0_rgb(202,138,4)] hover:bg-yellow-300 active:translate-y-[4px] active:shadow-none transition-all flex items-center justify-center gap-3 text-xl"
+                        >
+                          <RefreshCw size={28} /> {t('loadDataBtn')}
+                        </button>
+                        <p className="text-sm text-slate-500 mt-4 font-bold">{t('loadDataHint')}</p>
+                      </div>
+                    )}
+                    
+                    {isFetching && items.length === 0 && (
+                      <div className="text-center mb-10 p-6 text-indigo-600 font-black text-2xl flex justify-center items-center gap-3 bg-indigo-50 border-4 border-indigo-100 rounded-3xl max-w-md mx-auto">
+                        <RefreshCw className="animate-spin" size={32}/> {t('loading')}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                      {categoriesList.map((cat) => {
+                        const Icon = cat.icon;
+                        return (
+                          <button
+                            key={cat.id}
+                            onClick={() => setSelectedCategory(cat.id)}
+                            className={`group flex flex-col items-center justify-center p-6 border-4 rounded-3xl transition-all
+                              ${cat.id === 'All' 
+                                ? 'bg-indigo-50 border-indigo-300 shadow-[0_6px_0_rgb(165,180,252)] hover:border-indigo-500 hover:shadow-[0_6px_0_rgb(99,102,241)]' 
+                                : 'bg-white border-slate-200 shadow-[0_6px_0_rgb(226,232,240)] hover:border-indigo-400 hover:shadow-[0_6px_0_rgb(129,140,248)]'
+                              } active:translate-y-[6px] active:shadow-none`}
+                          >
+                            <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 transition-colors
+                              ${cat.id === 'All' ? 'bg-indigo-200 text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-100 group-hover:text-indigo-600'}`}>
+                              <Icon size={32} />
+                            </div>
+                            <span className={`font-bold text-center leading-tight ${cat.id === 'All' ? 'text-indigo-800' : 'text-slate-700 group-hover:text-indigo-800'}`}>
+                              {t(cat.labelKey) || cat.id}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  // Product List
+                  <div>
+                    <div className="flex flex-wrap gap-4 items-center justify-between mb-8 bg-white p-4 rounded-2xl border-4 border-indigo-100 shadow-sm">
+                      <button 
+                        onClick={() => setSelectedCategory(null)}
+                        className="flex items-center gap-2 text-indigo-600 font-bold hover:bg-indigo-50 px-4 py-2 rounded-xl transition-colors border-2 border-transparent hover:border-indigo-200"
+                      >
+                        <ChevronLeft size={20} /> {t('backBtn')}
+                      </button>
+                      <h2 className="text-2xl font-black text-indigo-800 pr-4 flex items-center gap-2">
+                        {selectedCategory === 'All' ? <LayoutGrid/> : <Search/>}
+                        {categoriesList.find(c => c.id === selectedCategory) ? t(categoriesList.find(c => c.id === selectedCategory).labelKey) : selectedCategory}
+                      </h2>
+                    </div>
+
+                    {isFetching ? (
+                      <div className="text-center py-20 text-slate-500 font-bold text-xl flex justify-center items-center gap-3">
+                        <RefreshCw className="animate-spin" /> {t('loading')}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {(() => {
+                          const filteredItems = items.filter(item => {
+                            if (selectedCategory === 'All') return true;
+                            if (!item.category) return false;
+                            const catDef = categoriesList.find(c => c.id === selectedCategory);
+                            if (!catDef) return item.category.includes(selectedCategory);
+                            
+                            const zhLabel = dict.zh[catDef.labelKey];
+                            const enLabel = dict.en[catDef.labelKey];
+                            const cleanZh = zhLabel.replace(/[^\u4e00-\u9fa5a-zA-Z0-9（）／]/g, '').trim();
+                            
+                            return item.category.includes(selectedCategory) || 
+                                   item.category.includes(zhLabel) || 
+                                   item.category.includes(enLabel) ||
+                                   item.category.includes(cleanZh);
+                          });
+
+                          return filteredItems.length > 0 ? (
+                            filteredItems.map((item, idx) => (
+                              <div 
+                                key={idx} 
+                                onClick={() => setSelectedItem(item)}
+                                className="bg-white border-[3px] border-slate-100 rounded-[2rem] overflow-hidden hover:border-indigo-200 transition-all shadow-sm hover:shadow-md flex flex-col group p-4 cursor-pointer"
+                              >
+                                <div className="h-48 md:h-56 bg-[#1e3250] rounded-2xl flex items-center justify-center relative overflow-hidden">
+                                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-slate-700 font-bold px-3 py-1 text-xs rounded-full shadow-sm z-10">
+                                    {item.category}
+                                  </div>
+                                  
+                                  {item.photo && item.photo.startsWith('http') ? (
+                                    <img src={item.photo} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }} />
+                                  ) : null}
+                                  <div className="absolute inset-0 flex items-center justify-center bg-[#1e3250]" style={{ display: (item.photo && item.photo.startsWith('http')) ? 'none' : 'flex' }}>
+                                    <span className="font-black text-5xl tracking-wider text-[#FCD34D]">{item.id}</span>
+                                  </div>
+                                </div>
+                                
+                                <div className="pt-4 flex-1 flex flex-col gap-2">
+                                  <div>
+                                    <span className="inline-block bg-slate-100 text-slate-400 px-2 py-0.5 rounded text-xs font-mono font-bold">#{item.id}</span>
+                                  </div>
+                                  <h3 className="text-lg font-black text-slate-800 leading-tight line-clamp-2">{item.name}</h3>
+                                  
+                                  <div className="mt-auto flex items-end justify-between pt-2">
+                                    <div className="bg-yellow-50 text-yellow-600 font-black px-3 py-1.5 rounded-xl flex items-baseline gap-1">
+                                      <span className="text-sm font-bold text-yellow-500">$</span>
+                                      <span className="text-xl">{item.price}</span>
+                                    </div>
+                                    <div className="w-8 h-8 rounded-full border-2 border-slate-100 flex items-center justify-center text-slate-300 group-hover:text-indigo-400 group-hover:border-indigo-100 transition-colors">
+                                      <Info size={16} strokeWidth={3} />
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="col-span-full py-20 text-center text-slate-400 font-bold text-xl border-4 border-dashed border-slate-200 rounded-3xl bg-white">
+                              <Search size={48} className="mx-auto mb-4 opacity-20" />
+                              {t('noItems')}
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* DONATE SECTION */}
+            {activeTab === 'donate' && (
+              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto">
+                <h2 className="text-3xl font-black text-indigo-800 mb-8 text-center">{t('donateTitle')}</h2>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <Card className="border-green-300 shadow-[4px_4px_0_rgb(134,239,172)]">
+                    <h3 className="text-2xl font-bold text-green-700 mb-4 flex items-center gap-2">
+                      <CheckCircle2 size={28}/> {t('acceptTitle')}
+                    </h3>
+                    <ul className="space-y-3">
+                      {dict[lang].acceptList.map((item, i) => (
+                        <li key={i} className="flex items-center gap-3 text-lg font-medium text-slate-700">
+                          <div className="w-2 h-2 rounded-full bg-green-500"></div>{item}
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                  <Card className="border-red-300 shadow-[4px_4px_0_rgb(252,165,165)]">
+                    <h3 className="text-2xl font-bold text-red-600 mb-4 flex items-center gap-2">
+                      <XCircle size={28}/> {t('rejectTitle')}
+                    </h3>
+                    <ul className="space-y-3">
+                      {dict[lang].rejectList.map((item, i) => (
+                        <li key={i} className="flex items-center gap-3 text-lg font-medium text-slate-700">
+                          <div className="w-2 h-2 rounded-full bg-red-500"></div>{item}
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                </div>
+                
+                <div className="mt-8 bg-yellow-50 border-4 border-yellow-300 rounded-3xl p-6 md:p-8 shadow-[6px_6px_0_rgb(253,224,71)]">
+                  <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
+                    <div className="w-16 h-16 bg-yellow-200 text-yellow-700 rounded-full flex items-center justify-center shrink-0">
+                      <Phone size={32} />
+                    </div>
+                    <div className="text-center md:text-left flex-1">
+                      <h3 className="text-2xl font-black text-yellow-800 mb-3">{t('contactTitle')}</h3>
+                      <div className="space-y-1 text-slate-700 font-medium mb-4">
+                        <p>{t('contactDesc1')}</p>
+                        <p>{t('contactDesc2')}</p>
+                      </div>
+                      <div className="bg-white border-2 border-yellow-200 rounded-xl p-4 inline-block">
+                        <p className="font-mono text-lg font-bold text-yellow-700 whitespace-pre-line">
+                          {t('contactTel')}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </main>
+
+          {/* --- FOOTER --- */}
+          <footer className="bg-slate-800 text-slate-400 py-8 border-t-4 border-slate-900 mt-auto">
+            <div className="max-w-5xl mx-auto px-4 text-center space-y-2">
+              <h4 className="text-white font-black tracking-widest opacity-80">{t('mainTitle')}</h4>
+              <p className="text-sm font-bold opacity-60">{t('motto')}</p>
+              <div className="w-16 h-1 bg-slate-600 mx-auto rounded my-4"></div>
+              <p className="text-sm">{t('footerRights')}</p>
+              <p className="text-xs">{t('footerMadeWith')}</p>
+            </div>
+          </footer>
+
+          {/* --- PRODUCT MODAL --- */}
+          {selectedItem && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+              <div className="bg-white rounded-[2rem] w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl relative p-4 md:p-6 flex flex-col md:flex-row gap-6 md:gap-10 animate-in zoom-in-95 duration-200">
+                
+                <div className="w-full md:w-1/2 aspect-square md:aspect-auto bg-[#1e3250] rounded-[1.5rem] flex items-center justify-center relative overflow-hidden shrink-0">
+                  {selectedItem.photo && selectedItem.photo.startsWith('http') ? (
+                    <img src={selectedItem.photo} alt={selectedItem.name} className="w-full h-full object-cover" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }} />
+                  ) : null}
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#1e3250]" style={{ display: (selectedItem.photo && selectedItem.photo.startsWith('http')) ? 'none' : 'flex' }}>
+                    <span className="font-black text-6xl md:text-8xl tracking-wider text-[#FCD34D]">{selectedItem.id}</span>
+                  </div>
+                </div>
+
+                <div className="w-full md:w-1/2 flex flex-col justify-start">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="bg-yellow-400 text-yellow-900 font-black px-4 py-1.5 rounded-full text-sm shadow-sm">
+                      {selectedItem.category}
+                    </span>
+                    <button onClick={() => setSelectedItem(null)} className="p-2 text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors">
+                      <X size={24} />
+                    </button>
+                  </div>
+
+                  <h2 className="text-3xl md:text-4xl font-black text-slate-800 mb-4 leading-tight">{selectedItem.name}</h2>
+                  <div className="flex items-baseline gap-2 mb-6">
+                    <span className="text-3xl font-black text-yellow-500">$</span>
+                    <span className="text-5xl font-black text-slate-800">{selectedItem.price}</span>
+                    <span className="text-sm font-bold text-slate-400 ml-1">{t('twd')}</span>
+                  </div>
+
+                  <div className="border-b-2 border-dashed border-slate-200 mb-6"></div>
+
+                  <div className="flex flex-wrap gap-x-8 gap-y-4 mb-6">
+                    <div>
+                      <div className="text-xs text-slate-400 font-bold mb-1">{t('prodId')}</div>
+                      <div className="bg-slate-100 text-slate-600 px-3 py-1.5 rounded-xl text-sm font-bold font-mono inline-block">#{selectedItem.id}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-slate-400 font-bold mb-1">{t('brand')}</div>
+                      <div className="text-slate-800 font-bold">{selectedItem.brand}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-slate-400 font-bold mb-1">{t('size')}</div>
+                      <div className="text-slate-800 font-bold">{selectedItem.size}</div>
+                    </div>
+                  </div>
+
+                  <div className="border-2 border-yellow-100 bg-[#FFFBEB] rounded-2xl p-5 mb-8">
+                    <div className="flex items-center gap-2 text-yellow-600 font-bold mb-3">
+                      <Info size={18} /> {t('conditionDesc')}
+                    </div>
+                    <p className="text-slate-700 leading-relaxed font-medium whitespace-pre-line">
+                      {selectedItem.condition}
+                    </p>
+                  </div>
+
+                  <button onClick={() => setSelectedItem(null)} className="mt-auto w-full py-4 bg-[#1e3250] text-white rounded-2xl font-black text-lg hover:bg-[#2a4365] active:scale-[0.98] transition-all shadow-md">
+                    {t('returnToList')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* --- ADMIN MODAL --- */}
+          {isModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
+              <div className="bg-white border-4 border-indigo-900 rounded-3xl p-6 md:p-8 shadow-[8px_8px_0_rgb(49,46,129)] w-full max-w-md relative animate-in zoom-in-95 duration-200">
+                <button onClick={() => setIsModalOpen(false)} className="absolute top-4 right-4 text-slate-400 hover:text-red-500 transition-colors">
+                  <XCircle size={32} />
+                </button>
+                
+                {!isAdminAuth ? (
+                  <div className="space-y-6 text-center py-4">
+                    <h2 className="text-2xl font-black text-slate-800 mb-2">{t('adminLogin')}</h2>
+                    <div className="space-y-4">
+                      <input 
+                        type="password" 
+                        value={passwordInput} 
+                        onChange={(e) => setPasswordInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+                        placeholder={t('password')}
+                        className="w-full text-center px-4 py-3 bg-slate-100 border-4 border-slate-300 rounded-xl font-bold text-lg focus:outline-none focus:border-indigo-500 transition-colors"
+                      />
+                      <GameButton onClick={handleLogin} className="w-full text-lg">{t('loginBtn')}</GameButton>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-6 py-2">
+                    <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2 mb-6">
+                      <Settings className="text-indigo-600"/> {t('adminPanel')}
+                    </h2>
+                    <div className="space-y-2">
+                      <label className="font-bold text-slate-600">{t('sheetUrlLabel')}</label>
+                      <textarea 
+                        value={sheetUrl}
+                        onChange={(e) => setSheetUrl(e.target.value)}
+                        placeholder={t('sheetUrlPlaceholder')}
+                        className="w-full px-4 py-3 bg-slate-50 border-4 border-slate-300 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition-colors h-32 resize-none break-all"
+                      />
+                      <p className="text-xs text-slate-400 font-bold">＊預設網址已設定，點擊下方按鈕即可立即載入資料。</p>
+                    </div>
+                    <div className="flex gap-3 pt-4">
+                      <button onClick={() => setIsModalOpen(false)} className="flex-1 py-3 font-bold rounded-xl border-4 border-slate-200 text-slate-600 hover:bg-slate-50 active:translate-y-1 transition-all">
+                        {t('closeBtn')}
+                      </button>
+                      <button onClick={handleSaveUrl} className="flex-1 py-3 font-bold rounded-xl border-4 border-indigo-600 bg-indigo-500 text-white shadow-[0_4px_0_rgb(79,70,229)] active:translate-y-[4px] active:shadow-none hover:bg-indigo-400 transition-all flex items-center justify-center gap-2">
+                        <RefreshCw size={18}/> {t('saveBtn')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    // 啟動 React 應用程式
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
